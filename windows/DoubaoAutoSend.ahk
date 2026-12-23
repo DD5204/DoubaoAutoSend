@@ -40,6 +40,7 @@ global MaxHudWaitMs := 8000
 global IsEnabled := true
 global MouseVoiceEnabled := true
 global MouseVoiceHeld := false
+global MouseToggleRecording := false
 global SettleMs := 100          ; 默认：秒发 (0.1秒)
 global VoiceKeyDownTick := 0
 global PendingSend := false
@@ -68,8 +69,8 @@ SetupTrayMenu() {
     tray.Add("稳定等待档位", presetMenu)
     tray.Add()
 
-    tray.Add("鼠标前侧键说话", ToggleMouseVoice)
-    tray.Check("鼠标前侧键说话")
+    tray.Add("鼠标侧键说话（前长按/后单击）", ToggleMouseVoice)
+    tray.Check("鼠标侧键说话（前长按/后单击）")
     tray.Add("暂停自动回车", ToggleEnabled)
     tray.Add("退出", (*) => ExitApp())
     global PresetSubmenu := presetMenu
@@ -86,18 +87,21 @@ SetPreset(ms, label) {
 }
 
 ToggleMouseVoice(*) {
-    global MouseVoiceEnabled, MouseVoiceHeld
+    global MouseVoiceEnabled, MouseVoiceHeld, MouseToggleRecording
     MouseVoiceEnabled := !MouseVoiceEnabled
-    if !MouseVoiceEnabled && MouseVoiceHeld {
-        MouseVoiceHeld := false
-        SendInput("{RAlt up}")
+    if !MouseVoiceEnabled {
+        if MouseVoiceHeld || MouseToggleRecording {
+            MouseVoiceHeld := false
+            MouseToggleRecording := false
+            SendInput("{RAlt up}")
+        }
     }
     if MouseVoiceEnabled {
-        A_TrayMenu.Check("鼠标前侧键说话")
-        TrayTip("DoubaoAutoSend", "已开启鼠标前侧键说话", 1)
+        A_TrayMenu.Check("鼠标侧键说话（前长按/后单击）")
+        TrayTip("DoubaoAutoSend", "已开启鼠标侧键说话", 1)
     } else {
-        A_TrayMenu.Uncheck("鼠标前侧键说话")
-        TrayTip("DoubaoAutoSend", "已关闭鼠标前侧键说话", 1)
+        A_TrayMenu.Uncheck("鼠标侧键说话（前长按/后单击）")
+        TrayTip("DoubaoAutoSend", "已关闭鼠标侧键说话", 1)
     }
 }
 
@@ -150,6 +154,27 @@ ToggleEnabled(*) {
     WaitStartTick := A_TickCount
     SetTimer(SendTimerFn, 50)
 }
+; -------------------- 监听鼠标后侧键（XButton1）单击开关录音 --------------------
+*XButton1:: {
+    global IsEnabled, MouseToggleRecording, VoiceKeyDownTick, PendingSend, WaitStartTick, SendTimerFn
+    if !MouseToggleRecording {
+        MouseToggleRecording := true
+        CancelPending()
+        VoiceKeyDownTick := A_TickCount
+        SendInput("{RAlt down}")
+    } else {
+        MouseToggleRecording := false
+        VoiceKeyDownTick := 0
+        SendInput("{RAlt up}")
+        if IsEnabled && IsFrontAppAllowed() {
+            PendingSend := true
+            WaitStartTick := A_TickCount
+            SetTimer(SendTimerFn, 50)
+        }
+    }
+}
+
+*XButton1 up:: return
 #HotIf
 
 ; -------------------- 监听豆包默认语音键：右 Alt --------------------
@@ -214,8 +239,8 @@ PollAndSend() {
         CancelPending()
         return
     }
-    ; 若右 Alt 或鼠标前侧键仍在按住，中止发送
-    if GetKeyState("RAlt", "P") || MouseVoiceHeld || VoiceKeyDownTick != 0 {
+    ; 若右 Alt 或鼠标侧键仍在录音状态，中止发送
+    if GetKeyState("RAlt", "P") || MouseVoiceHeld || MouseToggleRecording || VoiceKeyDownTick != 0 {
         CancelPending()
         return
     }

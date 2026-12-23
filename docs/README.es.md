@@ -26,7 +26,10 @@ Una utilidad ligera de código abierto que añade **«envío automático con Ent
 ## Características principales
 
 - **Detección de doble motor (macOS)**: Supervisa directamente la barra flotante de voz de Doubao (`layer = 2147483628`) y la combina con `cghidEventTap` para capturar el texto previo y permitir cancelación instantánea, incluso si Doubao intercepta la tecla `Fn`.
-- **Pulsar para hablar con botón lateral del ratón**: Mantén pulsado el botón lateral delantero del ratón (macOS `Button 4` / Windows `XButton2`) para dictar y suelta para enviar automáticamente. Bloquea la acción «Adelante» del navegador e incluye interruptor propio en la barra de menú / bandeja.
+- **Doble botón lateral del ratón**:
+  - **Botón delantero** (macOS `Button 4` / Windows `XButton2`): mantener pulsado para dictar y soltar para enviar automáticamente;
+  - **Botón trasero** (macOS `Button 3` / Windows `XButton1`): clic para iniciar grabación y otro clic para detener y enviar automáticamente;
+  - Bloquea la navegación «Adelante / Atrás» del navegador e incluye interruptor propio en la barra de menú / bandeja.
 - **No intrusivo**: No secuestra el micrófono ni el reconocimiento de voz; mantiene intactas la corrección inteligente y la puntuación automática de Doubao.
 - **Icono nativo en la barra de menú (macOS)**: Iconos vectoriales SF Symbols (`waveform.and.mic` / `waveform` / `mic.slash`) compatibles con modo claro/oscuro y estados de espera, grabación y pausa.
 - **Retraso configurable**: macOS ofrece `0s (Instantáneo)` / `0.1s (Predeterminado)` / `0.45s (Rápido)` / `0.8s (Estándar)`; Windows añade `1.2s (Seguro)`.

@@ -26,7 +26,10 @@ A lightweight, open-source utility that adds **"auto-send with Enter after voice
 ## Key Features
 
 - **Dual-Engine Detection (macOS)**: Primarily monitors Doubao's dedicated voice HUD window (`layer = 2147483628`), paired with a `cghidEventTap` listener for early input snapshots and instant manual cancellation—stays reliable even if Doubao swallows `Fn` events at a lower layer.
-- **Mouse Forward Side Button Hold-to-Talk**: Hold the mouse forward button (macOS `Button 4` / Windows `XButton2`) to dictate and release to auto-send. Automatically suppresses browser Forward navigation and includes a dedicated menu bar / tray toggle.
+- **Dual Mouse Side Buttons**:
+  - **Forward button** (macOS `Button 4` / Windows `XButton2`): hold to dictate, release to auto-send;
+  - **Back button** (macOS `Button 3` / Windows `XButton1`): click to start recording, click again to stop and auto-send (hands-free for long dictation);
+  - Automatically suppresses browser Forward/Back navigation and includes a dedicated menu bar / tray toggle.
 - **Non-Intrusive**: Never hijacks your microphone or intercepts speech recognition; Doubao's built-in smart correction and punctuation remain fully intact.
 - **Native Menu Bar Icon (macOS)**: Uses crisp SF Symbols (`waveform.and.mic` / `waveform` / `mic.slash`) that automatically adapt to Light/Dark Mode and reflect Ready, Recording, and Paused states.
 - **Configurable Send Delay**: macOS offers `0s (Instant)` / `0.1s (Default)` / `0.45s (Fast)` / `0.8s (Standard)`; Windows also includes `1.2s (Safe)`.

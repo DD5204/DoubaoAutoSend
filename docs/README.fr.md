@@ -26,7 +26,10 @@ Un utilitaire léger et open source qui ajoute **« l'envoi automatique avec Ent
 ## Fonctionnalités clés
 
 - **Détection double moteur (macOS)** : Surveille directement la barre vocale flottante de Doubao (`layer = 2147483628`) en parallèle de `cghidEventTap` pour capturer l'état initial et annuler manuellement, même si Doubao intercepte la touche `Fn`.
-- **Bouton latéral avant de la souris** : Maintenez le bouton latéral avant (macOS `Button 4` / Windows `XButton2`) pour dicter et relâchez pour envoyer automatiquement. Bloque la navigation « Suivant » du navigateur et dispose d'un interrupteur dédié.
+- **Double bouton latéral de la souris** :
+  - **Bouton avant** (macOS `Button 4` / Windows `XButton2`) : maintenir pour dicter, relâcher pour envoyer automatiquement ;
+  - **Bouton arrière** (macOS `Button 3` / Windows `XButton1`) : cliquer pour démarrer l'enregistrement, recliquer pour arrêter et envoyer automatiquement ;
+  - Bloque la navigation « Suivant / Précédent » du navigateur et dispose d'un interrupteur dédié.
 - **Non intrusif** : Ne détourne ni le micro ni la reconnaissance vocale ; la correction intelligente et la ponctuation de Doubao restent intactes.
 - **Icône native dans la barre des menus (macOS)** : Icônes vectorielles SF Symbols (`waveform.and.mic` / `waveform` / `mic.slash`), adaptées aux modes clair/sombre et aux états prêt, enregistrement et pause.
 - **Délai configurable** : macOS propose `0s (Instantané)` / `0.1s (Par défaut)` / `0.45s (Rapide)` / `0.8s (Standard)` ; Windows ajoute `1.2s (Prudent)`.
