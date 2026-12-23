@@ -9,7 +9,8 @@ struct Config {
         "QQ",
         "Antigravity",
         "ChatGPT",
-        "Grok Bot"
+        "Grok Bot",
+        "OpenCode"
     ]
     /// 豆包输入法的 Bundle Identifier
     static let doubaoBundleId = "com.bytedance.inputmethod.doubaoime"

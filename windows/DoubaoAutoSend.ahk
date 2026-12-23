@@ -23,7 +23,8 @@ global AllowedExes := Map(
     "msedge.exe", true,
     "chrome.exe", true,
     "DingTalk.exe", true,
-    "Feishu.exe", true
+    "Feishu.exe", true,
+    "OpenCode.exe", true
 )
 
 ; 最短长按时长（毫秒）：短于此值视为轻点，不触发自动回车
