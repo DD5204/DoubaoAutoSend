@@ -24,7 +24,8 @@ global AllowedExes := Map(
     "chrome.exe", true,
     "DingTalk.exe", true,
     "Feishu.exe", true,
-    "OpenCode.exe", true
+    "OpenCode.exe", true,
+    "Gemini.exe", true
 )
 
 ; 最短长按时长（毫秒）：短于此值视为轻点，不触发自动回车

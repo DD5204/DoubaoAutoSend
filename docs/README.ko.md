@@ -94,7 +94,7 @@ DoubaoAutoSend/
 - **macOS**: `macos/DoubaoAutoSend.swift`의 `Config.allowedAppNames`를 수정한 뒤 `./macos/build.sh`를 다시 실행하세요.
 - **Windows**: `windows/DoubaoAutoSend.ahk`의 `AllowedExes`를 수정하고 스크립트를 다시 실행하세요.
 
-기본 포함 앱: `WeChat` / `微信`, `QQ`, `Antigravity`, `ChatGPT`, `Grok Bot`, `OpenCode` (Windows는 `msedge.exe`, `chrome.exe`, `DingTalk.exe`, `Feishu.exe` 추가 포함).
+기본 포함 앱: `WeChat` / `微信`, `QQ`, `Antigravity`, `ChatGPT`, `Grok Bot`, `OpenCode`, `Gemini` (Windows는 `msedge.exe`, `chrome.exe`, `DingTalk.exe`, `Feishu.exe` 추가 포함).
 
 ---
 

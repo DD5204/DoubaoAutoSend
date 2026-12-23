@@ -94,7 +94,7 @@ DoubaoAutoSend/
 - **macOS**: Edita `Config.allowedAppNames` en `macos/DoubaoAutoSend.swift` y vuelve a ejecutar `./macos/build.sh`.
 - **Windows**: Edita `AllowedExes` en `windows/DoubaoAutoSend.ahk`, guarda y reinicia el script.
 
-Por defecto incluye: `WeChat` / `微信`, `QQ`, `Antigravity`, `ChatGPT`, `Grok Bot` y `OpenCode` (Windows añade `msedge.exe`, `chrome.exe`, `DingTalk.exe` y `Feishu.exe`).
+Por defecto incluye: `WeChat` / `微信`, `QQ`, `Antigravity`, `ChatGPT`, `Grok Bot`, `OpenCode` y `Gemini` (Windows añade `msedge.exe`, `chrome.exe`, `DingTalk.exe` y `Feishu.exe`).
 
 ---
 

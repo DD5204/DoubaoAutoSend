@@ -94,7 +94,7 @@ DoubaoAutoSend/
 - **macOS**：編輯 `macos/DoubaoAutoSend.swift` 中的 `Config.allowedAppNames`，重新執行 `./macos/build.sh`。
 - **Windows**：編輯 `windows/DoubaoAutoSend.ahk` 中的 `AllowedExes`，儲存後重新執行腳本。
 
-預設包含：微信（`WeChat` / `微信`）、`QQ`、`Antigravity`、`ChatGPT`、`Grok Bot`、`OpenCode`（Windows 版額外包含 `msedge.exe`、`chrome.exe`、`DingTalk.exe`、`Feishu.exe`）。
+預設包含：微信（`WeChat` / `微信`）、`QQ`、`Antigravity`、`ChatGPT`、`Grok Bot`、`OpenCode`、`Gemini`（Windows 版額外包含 `msedge.exe`、`chrome.exe`、`DingTalk.exe`、`Feishu.exe`）。
 
 ---
 

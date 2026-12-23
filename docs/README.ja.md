@@ -94,7 +94,7 @@ DoubaoAutoSend/
 - **macOS**：`macos/DoubaoAutoSend.swift` の `Config.allowedAppNames` を編集し、`./macos/build.sh` を再実行します。
 - **Windows**：`windows/DoubaoAutoSend.ahk` の `AllowedExes` を編集し、スクリプトを再起動します。
 
-初期設定には `WeChat` / `微信`、`QQ`、`Antigravity`、`ChatGPT`、`Grok Bot`、`OpenCode`（Windows 版はさらに `msedge.exe`、`chrome.exe`、`DingTalk.exe`、`Feishu.exe`）が含まれます。
+初期設定には `WeChat` / `微信`、`QQ`、`Antigravity`、`ChatGPT`、`Grok Bot`、`OpenCode`、`Gemini`（Windows 版はさらに `msedge.exe`、`chrome.exe`、`DingTalk.exe`、`Feishu.exe`）が含まれます。
 
 ---
 
