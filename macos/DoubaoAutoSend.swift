@@ -16,6 +16,8 @@ struct Config {
     static let doubaoBundleId = "com.bytedance.inputmethod.doubaoime"
     /// 豆包专属语音悬浮条的窗口层级（排除普通候选条 2147483629 与设置窗口 3）
     static let doubaoVoiceHudLayer: Int = 2147483628
+    /// 鼠标前侧键编号（macOS 标准前侧键为 4，若不同可看日志确认）
+    static let mouseVoiceButtonNumber: Int64 = 4
     /// 最短长按 Fn 时长（秒）：短于此值视为轻点切输入法，不触发
     static let minFnHoldSeconds: TimeInterval = 0.35
     /// 兜底等待时长（秒）：若某 App 输入框不支持读取文字，等豆包悬浮窗消失后再等这么久
@@ -72,6 +74,7 @@ final class DoubaoAutoSendController: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var statusMenuItem: NSMenuItem!
     private var launchAtLoginMenuItem: NSMenuItem!
+    private var mouseVoiceMenuItem: NSMenuItem!
     private var toggleMenuItem: NSMenuItem!
     private var presetMenuItems: [SettlePreset: NSMenuItem] = [:]
 
@@ -82,6 +85,8 @@ final class DoubaoAutoSendController: NSObject, NSApplicationDelegate {
     }
 
     private var isEnabled = true
+    private var mouseVoiceEnabled = true
+    private var mouseVoiceHeld = false
     private var currentPreset: SettlePreset = .fast01
     private var eventTap: CFMachPort?
     private var watchdogTimer: Timer?
@@ -141,6 +146,11 @@ final class DoubaoAutoSendController: NSObject, NSApplicationDelegate {
         launchAtLoginMenuItem.target = self
         launchAtLoginMenuItem.state = isLaunchAtLoginEnabled() ? .on : .off
         menu.addItem(launchAtLoginMenuItem)
+
+        mouseVoiceMenuItem = NSMenuItem(title: "鼠标前侧键说话", action: #selector(toggleMouseVoice), keyEquivalent: "")
+        mouseVoiceMenuItem.target = self
+        mouseVoiceMenuItem.state = mouseVoiceEnabled ? .on : .off
+        menu.addItem(mouseVoiceMenuItem)
 
         menu.addItem(NSMenuItem.separator())
 
@@ -244,6 +254,17 @@ final class DoubaoAutoSendController: NSObject, NSApplicationDelegate {
         if let tap = eventTap { CGEvent.tapEnable(tap: tap, enable: true) }
     }
 
+    @objc private func toggleMouseVoice() {
+        mouseVoiceEnabled.toggle()
+        if !mouseVoiceEnabled && mouseVoiceHeld {
+            handleMouseVoiceButton(isDown: false)
+        }
+        mouseVoiceMenuItem.state = mouseVoiceEnabled ? .on : .off
+        log("鼠标前侧键说话：\(mouseVoiceEnabled ? "开启" : "关闭")")
+        updateStatus(mouseVoiceEnabled ? "已开启鼠标前侧键说话" : "已关闭鼠标前侧键说话")
+        if let tap = eventTap { CGEvent.tapEnable(tap: tap, enable: true) }
+    }
+
     @objc private func toggleEnabled() {
         isEnabled.toggle()
         isVoiceHudRecording = false
@@ -317,11 +338,13 @@ final class DoubaoAutoSendController: NSObject, NSApplicationDelegate {
         }
     }
 
-    // MARK: - 辅助引擎：全局事件监听（早拍快照 + 随时人工打断）
+    // MARK: - 辅助引擎：全局事件监听（早拍快照 + 随时人工打断 + 鼠标前侧键桥接）
     private func startEventTap() {
         let mask = (1 << CGEventType.flagsChanged.rawValue)
                  | (1 << CGEventType.keyDown.rawValue)
                  | (1 << CGEventType.leftMouseDown.rawValue)
+                 | (1 << CGEventType.otherMouseDown.rawValue)
+                 | (1 << CGEventType.otherMouseUp.rawValue)
 
         let selfPtr = Unmanaged.passUnretained(self).toOpaque()
         let callback: CGEventTapCallBack = { _, type, event, userInfo in
@@ -333,6 +356,23 @@ final class DoubaoAutoSendController: NSObject, NSApplicationDelegate {
                     DispatchQueue.main.async {
                         log("EventTap 被系统临时暂停，已自动恢复")
                     }
+                }
+                return Unmanaged.passUnretained(event)
+            }
+            // 鼠标侧键桥接（零耗时拦截，避免浏览器/应用前进跳页）
+            if type == .otherMouseDown || type == .otherMouseUp {
+                let btn = event.getIntegerValueField(.mouseEventButtonNumber)
+                if type == .otherMouseDown {
+                    DispatchQueue.main.async {
+                        log("检测到鼠标按键：buttonNumber=\(btn)")
+                    }
+                }
+                if ctrl.mouseVoiceEnabled && btn == Config.mouseVoiceButtonNumber {
+                    let isDown = (type == .otherMouseDown)
+                    DispatchQueue.main.async {
+                        ctrl.handleMouseVoiceButton(isDown: isDown)
+                    }
+                    return nil
                 }
                 return Unmanaged.passUnretained(event)
             }
@@ -348,7 +388,7 @@ final class DoubaoAutoSendController: NSObject, NSApplicationDelegate {
         var createdTap = CGEvent.tapCreate(
             tap: .cghidEventTap,
             place: .headInsertEventTap,
-            options: .listenOnly,
+            options: .defaultTap,
             eventsOfInterest: CGEventMask(mask),
             callback: callback,
             userInfo: selfPtr
@@ -358,7 +398,7 @@ final class DoubaoAutoSendController: NSObject, NSApplicationDelegate {
             createdTap = CGEvent.tapCreate(
                 tap: .cgSessionEventTap,
                 place: .headInsertEventTap,
-                options: .listenOnly,
+                options: .defaultTap,
                 eventsOfInterest: CGEventMask(mask),
                 callback: callback,
                 userInfo: selfPtr
@@ -481,10 +521,38 @@ final class DoubaoAutoSendController: NSObject, NSApplicationDelegate {
         }
     }
 
+    // MARK: - 鼠标前侧键桥接 -> 模拟长按 Fn 唤起豆包语音
+    private func handleMouseVoiceButton(isDown: Bool) {
+        if isDown && !mouseVoiceHeld {
+            mouseVoiceHeld = true
+            cancelWaiting(reason: nil)
+            let appName = frontmostAppName()
+            log("鼠标前侧键按下 -> 模拟 Fn 按下 | 前台 App：\(appName)")
+            if isEnabled && Config.allowedAppNames.contains(appName) {
+                textBeforeVoice = readFocusedInputText()
+                updateStatus("录音中（鼠标前侧键按住）…")
+                setMenuBarIconRecording()
+            }
+            sendSyntheticFn(isDown: true)
+        } else if !isDown && mouseVoiceHeld {
+            mouseVoiceHeld = false
+            log("鼠标前侧键松开 -> 模拟 Fn 松开")
+            sendSyntheticFn(isDown: false)
+        }
+    }
+
+    private func sendSyntheticFn(isDown: Bool) {
+        let src = CGEventSource(stateID: .hidSystemState)
+        guard let ev = CGEvent(keyboardEventSource: src, virtualKey: 63, keyDown: isDown) else { return }
+        ev.type = .flagsChanged
+        ev.flags = isDown ? .maskSecondaryFn : []
+        ev.post(tap: .cghidEventTap)
+    }
+
     private func pollEditStatus() {
-        // 安全门禁 1：若 Fn 仍被按住，绝不发送
-        if fnPressed {
-            cancelWaiting(reason: "检测到 Fn 仍在按住，已取消发送")
+        // 安全门禁 1：若 Fn 或鼠标前侧键仍被按住，绝不发送
+        if fnPressed || mouseVoiceHeld {
+            cancelWaiting(reason: "检测到 Fn 或鼠标前侧键仍在按住，已取消发送")
             return
         }
 
@@ -548,8 +616,8 @@ final class DoubaoAutoSendController: NSObject, NSApplicationDelegate {
     }
 
     private func fireReturnAndReset(reason: String) {
-        if fnPressed {
-            cancelWaiting(reason: "发送前复查到 Fn 被按住，已中止")
+        if fnPressed || mouseVoiceHeld {
+            cancelWaiting(reason: "发送前复查到 Fn 或鼠标前侧键被按住，已中止")
             return
         }
         if isDoubaoVoiceHudVisible() {

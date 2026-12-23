@@ -26,6 +26,7 @@ Ein schlankes Open-Source-Tool, das **Doubao Input Method** unter macOS und Wind
 ## Hauptfunktionen
 
 - **Dual-Engine-Erkennung (macOS)**: Überwacht direkt die dedizierte Doubao-Sprachleiste (`layer = 2147483628`) kombiniert mit `cghidEventTap` für frühe Eingabe-Snapshots und sofortigen manuellen Abbruch – zuverlässig selbst dann, wenn Doubao `Fn`-Ereignisse auf tieferer Ebene abfängt.
+- **Vordere Maustaste zum Sprechen**: Vordere Seitentaste der Maus halten (macOS `Button 4` / Windows `XButton2`) zum Diktieren und loslassen zum automatischen Senden. Unterdrückt die Vorwärts-Navigation im Browser und lässt sich über Menüleiste / Tray einzeln umschalten.
 - **Nicht-invasiv**: Greift nicht auf das Mikrofon oder die Spracherkennung zu; die intelligente Korrektur und Zeichensetzung von Doubao bleiben vollständig erhalten.
 - **Natives Menüleisten-Symbol (macOS)**: SF Symbols (`waveform.and.mic` / `waveform` / `mic.slash`) mit automatischer Anpassung an Hell-/Dunkelmodus und Statusanzeige (Bereit, Aufnahme, Pausiert).
 - **Konfigurierbare Verzögerung**: macOS bietet `0s (Sofort)` / `0.1s (Standard)` / `0.45s (Schnell)` / `0.8s (Normal)`; Windows bietet zusätzlich `1.2s (Sicher)`.
@@ -90,7 +91,7 @@ DoubaoAutoSend/
 - **macOS**: `Config.allowedAppNames` in `macos/DoubaoAutoSend.swift` bearbeiten und `./macos/build.sh` erneut ausführen.
 - **Windows**: `AllowedExes` in `windows/DoubaoAutoSend.ahk` bearbeiten, speichern und das Skript neu laden.
 
-Standardmäßig enthalten: `WeChat` / `微信`, `QQ`, `Antigravity`, `ChatGPT` und `Grok Bot` (Windows zusätzlich `msedge.exe`, `chrome.exe`, `DingTalk.exe` und `Feishu.exe`).
+Standardmäßig enthalten: `WeChat` / `微信`, `QQ`, `Antigravity`, `ChatGPT`, `Grok Bot` und `OpenCode` (Windows zusätzlich `msedge.exe`, `chrome.exe`, `DingTalk.exe` und `Feishu.exe`).
 
 ---
 

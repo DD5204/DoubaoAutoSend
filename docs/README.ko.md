@@ -26,6 +26,7 @@
 ## 주요 기능
 
 - **듀얼 엔진 감지(macOS)**: 메인 엔진이 Doubao 전용 음성 플로팅 바(`layer = 2147483628`)를 직접 감시하고, `cghidEventTap`이 입력 스냅샷과 즉시 취소 기능을 보조합니다. `Fn` 이벤트가 하위 레이어에서 삼켜져도 안정적으로 동작합니다.
+- **마우스 앞으로 버튼 음성 입력**: 마우스 앞쪽 측면 버튼(macOS `Button 4` / Windows `XButton2`)을 길게 눌러 말하고 떼면 자동 전송됩니다. 브라우저 앞으로 가기 동작을 자동 차단하며, 메뉴 막대/트레이에서 개별 토글할 수 있습니다.
 - **비침투 방식**: 마이크를 점유하거나 음성 인식을 가로채지 않으므로 Doubao의 스마트 교정과 문장부호 보완 기능이 그대로 유지됩니다.
 - **네이티브 메뉴 막대 아이콘(macOS)**: SF Symbols(`waveform.and.mic` / `waveform` / `mic.slash`)를 사용하여 라이트/다크 모드와 대기·녹음·일시중지 상태를 자동으로 표시합니다.
 - **전송 지연 프리셋**: macOS는 `0초 (즉시)` / `0.1초 (기본)` / `0.45초 (빠름)` / `0.8초 (표준)`, Windows는 `1.2초 (안정)`까지 지원합니다.
@@ -90,7 +91,7 @@ DoubaoAutoSend/
 - **macOS**: `macos/DoubaoAutoSend.swift`의 `Config.allowedAppNames`를 수정한 뒤 `./macos/build.sh`를 다시 실행하세요.
 - **Windows**: `windows/DoubaoAutoSend.ahk`의 `AllowedExes`를 수정하고 스크립트를 다시 실행하세요.
 
-기본 포함 앱: `WeChat` / `微信`, `QQ`, `Antigravity`, `ChatGPT`, `Grok Bot` (Windows는 `msedge.exe`, `chrome.exe`, `DingTalk.exe`, `Feishu.exe` 추가 포함).
+기본 포함 앱: `WeChat` / `微信`, `QQ`, `Antigravity`, `ChatGPT`, `Grok Bot`, `OpenCode` (Windows는 `msedge.exe`, `chrome.exe`, `DingTalk.exe`, `Feishu.exe` 추가 포함).
 
 ---
 

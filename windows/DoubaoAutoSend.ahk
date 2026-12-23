@@ -38,6 +38,8 @@ global MaxHudWaitMs := 8000
 
 ; -------------------- 运行状态 --------------------
 global IsEnabled := true
+global MouseVoiceEnabled := true
+global MouseVoiceHeld := false
 global SettleMs := 100          ; 默认：秒发 (0.1秒)
 global VoiceKeyDownTick := 0
 global PendingSend := false
@@ -66,6 +68,8 @@ SetupTrayMenu() {
     tray.Add("稳定等待档位", presetMenu)
     tray.Add()
 
+    tray.Add("鼠标前侧键说话", ToggleMouseVoice)
+    tray.Check("鼠标前侧键说话")
     tray.Add("暂停自动回车", ToggleEnabled)
     tray.Add("退出", (*) => ExitApp())
     global PresetSubmenu := presetMenu
@@ -81,6 +85,22 @@ SetPreset(ms, label) {
     TrayTip("DoubaoAutoSend", "已切换为：" label, 1)
 }
 
+ToggleMouseVoice(*) {
+    global MouseVoiceEnabled, MouseVoiceHeld
+    MouseVoiceEnabled := !MouseVoiceEnabled
+    if !MouseVoiceEnabled && MouseVoiceHeld {
+        MouseVoiceHeld := false
+        SendInput("{RAlt up}")
+    }
+    if MouseVoiceEnabled {
+        A_TrayMenu.Check("鼠标前侧键说话")
+        TrayTip("DoubaoAutoSend", "已开启鼠标前侧键说话", 1)
+    } else {
+        A_TrayMenu.Uncheck("鼠标前侧键说话")
+        TrayTip("DoubaoAutoSend", "已关闭鼠标前侧键说话", 1)
+    }
+}
+
 ToggleEnabled(*) {
     global IsEnabled
     IsEnabled := !IsEnabled
@@ -93,6 +113,44 @@ ToggleEnabled(*) {
         TrayTip("DoubaoAutoSend", "已暂停自动回车", 1)
     }
 }
+
+; -------------------- 监听鼠标前侧键（XButton2）按住唤起豆包语音 --------------------
+#HotIf MouseVoiceEnabled
+*XButton2:: {
+    global IsEnabled, MouseVoiceHeld, VoiceKeyDownTick
+    if !MouseVoiceHeld {
+        MouseVoiceHeld := true
+        CancelPending()
+        if IsEnabled
+            VoiceKeyDownTick := A_TickCount
+        SendInput("{RAlt down}")
+    }
+}
+
+*XButton2 up:: {
+    global IsEnabled, MouseVoiceHeld, VoiceKeyDownTick, MinHoldMs, PendingSend, WaitStartTick, SendTimerFn
+    if !MouseVoiceHeld
+        return
+    MouseVoiceHeld := false
+    SendInput("{RAlt up}")
+
+    if !IsEnabled || VoiceKeyDownTick = 0 {
+        VoiceKeyDownTick := 0
+        return
+    }
+    heldMs := A_TickCount - VoiceKeyDownTick
+    VoiceKeyDownTick := 0
+
+    if heldMs < MinHoldMs
+        return
+    if !IsFrontAppAllowed()
+        return
+
+    PendingSend := true
+    WaitStartTick := A_TickCount
+    SetTimer(SendTimerFn, 50)
+}
+#HotIf
 
 ; -------------------- 监听豆包默认语音键：右 Alt --------------------
 ; ~ 前缀确保不拦截原始按键，完全不影响豆包输入法本身录音
@@ -156,8 +214,8 @@ PollAndSend() {
         CancelPending()
         return
     }
-    ; 若右 Alt 仍在按住或重新按下，中止发送
-    if GetKeyState("RAlt", "P") || VoiceKeyDownTick != 0 {
+    ; 若右 Alt 或鼠标前侧键仍在按住，中止发送
+    if GetKeyState("RAlt", "P") || MouseVoiceHeld || VoiceKeyDownTick != 0 {
         CancelPending()
         return
     }

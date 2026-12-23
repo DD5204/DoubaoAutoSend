@@ -26,6 +26,7 @@
 ## 核心特色
 
 - **雙引擎防吃鍵（macOS）**：主引擎直接偵測豆包專屬語音懸浮條（`layer = 2147483628`），搭配 `cghidEventTap` 提前記錄輸入框快照與按鍵中斷，即使豆包在底層攔截 `Fn` 事件也能穩定觸發。
+- **滑鼠前側鍵按住說話**：支援按住滑鼠前側鍵（macOS `Button 4` / Windows `XButton2`）喚起豆包語音、放開自動傳送，自動攔截網頁「前進」跳頁；選單列 / 系統匣內建獨立開關。
 - **零侵入、不搶麥克風**：僅旁觀不攔截語音辨識，完整保留豆包內建的智慧糾錯與標點補全。
 - **原生選單列圖示（macOS）**：採用 SF Symbols 向量圖示（`waveform.and.mic` / `waveform` / `mic.slash`），自動適應淺色/深色模式並隨待機、錄音與暫停狀態切換。
 - **多檔延遲可調**：macOS 提供 `直發 (0秒)` / `秒發 (0.1秒，預設)` / `極速 (0.45秒)` / `標準 (0.8秒)`；Windows 額外提供 `穩妥 (1.2秒)`。
@@ -90,7 +91,7 @@ DoubaoAutoSend/
 - **macOS**：編輯 `macos/DoubaoAutoSend.swift` 中的 `Config.allowedAppNames`，重新執行 `./macos/build.sh`。
 - **Windows**：編輯 `windows/DoubaoAutoSend.ahk` 中的 `AllowedExes`，儲存後重新執行腳本。
 
-預設包含：微信（`WeChat` / `微信`）、`QQ`、`Antigravity`、`ChatGPT`、`Grok Bot`（Windows 版額外包含 `msedge.exe`、`chrome.exe`、`DingTalk.exe`、`Feishu.exe`）。
+預設包含：微信（`WeChat` / `微信`）、`QQ`、`Antigravity`、`ChatGPT`、`Grok Bot`、`OpenCode`（Windows 版額外包含 `msedge.exe`、`chrome.exe`、`DingTalk.exe`、`Feishu.exe`）。
 
 ---
 
